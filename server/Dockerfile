@@ -1,6 +1,6 @@
 # The Brill Seat Robot API with six bots, for serving locally:
-#   docker build -f server/Dockerfile -t ghcr.io/hsperr/pidgin .   # from the repo root
-#   docker run --rm -p 8080:8080 ghcr.io/hsperr/pidgin
+#   docker build -f server/Dockerfile -t ghcr.io/hsperr/pidgin-brill .   # from the repo root
+#   docker run --rm -p 8080:8080 ghcr.io/hsperr/pidgin-brill
 #   curl 'localhost:8080/apis/brill/'          -> models: PidginV1, BRL, PidginV2, PidginV3.1, PidginV3.2, PidginV4
 # Pick a bot with model=<id> (or model_id=<id>) on /apis/brill/{bid,lead,play}; without one,
 # BRILL_DEFAULT_MODEL answers. GET / and /health give the version and each team's weights.
