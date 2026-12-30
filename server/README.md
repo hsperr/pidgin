@@ -61,6 +61,16 @@ curl -G 'http://127.0.0.1:8787/apis/brill/bid' \
 
 `ctx` contains two-character calls from the dealer (`1S--2H` means 1♠, pass, 2♥); the API also accepts dash-separated calls such as `1S-P-2H`. Card-play requests use `/apis/brill/lead` before the opening lead and `/apis/brill/play` afterward; `played` is a string of suit-rank pairs such as `H7HQ`. See the [Brill Seat Robot API specification](https://brill.aalborgdata.dk/seat-api.html) for the full request format. The BBO-compatible endpoint is `/apis/bbo.php`; see `emergent/apis.py` for its accepted parameters.
 
+### Bid explanations
+
+For `BRL` and the teams that bid with Pidgin V3.1 (`PidginV3.1`, `PidginV3.2`, `PidginV4`; the VieNNa system), `explanation` is one line in the [draft standard for bid explanations](https://brill.aalborgdata.dk/explanation-standard.html): ranges for the whole hand, then a short text for people.
+
+```
+S=1+,H=1-6,D=0-6,C=0-6,HCP=1-13,Total=1-14,ART :: Artificial, any shape, 1-13 HCP
+```
+
+The ranges come from 1,000,000 self-play deals with mixed vulnerability, and hold the middle 98% of the hands that made the call. `alert` is true for artificial calls, openings that can be short in the suit, a natural 2C opening, a 1NT or 2NT that is often unbalanced and strong, and a Pass that can be a strong hand. In an auction too rare to measure, the line repeats the ranges of the bidder's previous call, or `0+` everywhere, without a text. `emergent/disclose.py` writes the line; `sync_models.sh` shows how to build its table.
+
 ## Models and deployment
 
 `models/teams.json` maps public team IDs to weights and search choices. `models/models.json` and `models/play_models.json` list single nets that `model=<id>` and `play_model=<id>` can name; entries with missing files are skipped. Weight filenames and checkpoint IDs stay as they are because the manifests and APIs use them; use public team names when describing behavior to readers.

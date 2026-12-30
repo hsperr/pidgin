@@ -33,7 +33,7 @@ from flask import Response, jsonify, request
 
 from training.bridge.auction import AuctionState
 from training.bridge.calls import DOUBLE, PASS, REDOUBLE
-from emergent import __version__ as VERSION, bidbots, creole, engine, playbots, playpimc, teams
+from emergent import __version__ as VERSION, bidbots, creole, disclose, engine, playbots, playpimc, teams
 from emergent.deck import RANKS, SUITS, call_token, card_name, trick_best
 
 SEATS = "NESW"
@@ -194,8 +194,11 @@ def meaning(model_id: str, calls: list[int], call: int) -> tuple[str, bool]:
     The corpus was built with dealer North and nobody vulnerable, keyed by the calls from
     the dealer, so it describes the same position in the model's own self-play. Returns
     (text, alert): alert when the named suit is usually not held 4+ long (artificial).
+    A table in format 2 (BRL, Pidgin V3.1 bidding) gives the standard line of disclose.py.
     """
     table = bidbots.corpus(model_id) or {}
+    if table.get("format") == 2:
+        return disclose.explain(table, calls, call)
     entry = (table.get("-".join(call_token(c) for c in calls)) or {}).get("calls", {}).get(call_token(call))
     if call == PASS:
         return ("", False) if not entry else (f"{entry['hcp'][0]:.0f}-{entry['hcp'][2]:.0f} HCP", False)

@@ -73,4 +73,7 @@ python3 -c "import json;print('   models/play_models.json:', [m['id'] for m in j
 # models/corpus_<id>.json ("what this call meant") is built offline, not copied here:
 #   python selfplay.py CKPT selfplay.npz 1000000       # dealer North, no vul, greedy self-play
 #   python corpus.py selfplay.npz models/corpus_<id>.json 200 8
-# Both scripts live in lab/experiments/explain/.
+# For the standard line (emergent/disclose.py: BRL and Pidgin V3.1 bidding):
+#   python selfplay_served.py <id> selfplay.npz 1000000
+#   python disclosure.py selfplay.npz models/corpus_<id>.json
+# The scripts live in lab/experiments/explain/.
