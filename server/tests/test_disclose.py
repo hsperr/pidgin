@@ -69,3 +69,10 @@ def test_a_rare_auction_keeps_what_the_bidder_showed():
     shown = "S=0-5,H=5+,D=0-6,C=0-6,HCP=11-17,Total=12-19"
     assert disclose.explain(table, [2, 35, 5, 35], 12) == (shown, False)
     assert disclose.explain(table, [2], 36) == (disclose.NOTHING, False)
+
+
+def test_2nt_that_shows_a_suit_is_artificial():
+    e = {"S": [1, 5], "H": [4, 6], "D": [1, 4], "C": [1, 4], "hcp": [11, 21], "total": [11, 21],
+         "four": [0.2, 0.99, 0.3, 0.3], "bal": 0.8, "weak": 0.0}
+    text, alert = disclose.explain({"calls": {"1H-P": {"2NT": e}}}, [2, 35], 9)
+    assert alert and text.endswith(",ART :: Artificial, usually 4+ !H, 11-21 HCP")

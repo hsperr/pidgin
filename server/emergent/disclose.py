@@ -6,10 +6,11 @@ The ranges describe the bidder's whole hand after the call:
 
     S=0+,H=0+,D=0+,C=0+,HCP=1-13,Total=1-15,ART :: Artificial, any shape, 1-13 HCP
 
-They are measured, not written by hand. The model bids 1,000,000 deals against itself
-(dealer North, random vulnerability), and each range holds the middle 98% of the hands that
-made the call in that auction. lab/experiments/explain/disclosure.py builds the table and
-lists its fields. Total = HCP + 1 for every card over four in a suit.
+They are measured, not written by hand: each range holds the middle 98% of the hands that made
+the call in that auction. BRL and Pidgin V3.1 bid 1,000,000 deals against themselves (dealer
+North, random vulnerability); a Creole table names its auctions in "source".
+lab/experiments/explain/disclosure.py builds the table and lists its fields.
+Total = HCP + 1 for every card over four in a suit.
 """
 from training.bridge.calls import DOUBLE, PASS, REDOUBLE
 from emergent.deck import call_token
@@ -44,6 +45,17 @@ def _shown_by_side(table, calls, strain):
     return False
 
 
+def _suits_of_2nt(table, calls, e):
+    """Suits a 2NT bidder holds 4+ long and has not shown yet (2NT over 1H can show hearts)."""
+    shown = set()
+    for i in range(len(calls) % 4, len(calls), 4):
+        before = _entry(table, calls[:i], calls[i])
+        shown |= {j for j in range(4) if before and before["four"][j] >= 0.75}
+        if calls[i] < PASS and calls[i] % 5 < 4:
+            shown.add(SUIT_COL[calls[i] % 5])
+    return [s for j, s in enumerate(SUITS) if e["four"][j] >= 0.9 and j not in shown]
+
+
 def _suit_text(share, suit):
     """"5+ !H", from the shares with 3+, 4+, 5+, 6+ cards."""
     for n, s in ((6, share[3]), (5, share[2]), (4, share[1]), (3, share[0])):
@@ -73,6 +85,10 @@ def explain(table, calls, call):
             words.append("Can be an opening hand" if opening else "Can be a strong hand")
     elif call in (DOUBLE, REDOUBLE):
         words += [f"4+ !{s}" for s, four in zip(SUITS, e["four"]) if four >= 0.95]
+    elif call == 9 and (long := _suits_of_2nt(table, calls, e)):     # 2NT with a suit: a raise, or two suits
+        alert = True
+        flags.append("ART")
+        words += ["Artificial"] + [f"usually 4+ !{s}" for s in long]
     elif call % 5 == 4:
         flags.append("NAT")
         if e["bal"] >= 0.95:
@@ -96,7 +112,8 @@ def explain(table, calls, call):
             others = [f"usually 4+ !{s}" for i, s in enumerate(SUITS) if i != col and e["four"][i] >= 0.75]
             words += others or (["any shape"] if all(e[s][0] <= 1 and e[s][1] >= 5 for s in SUITS) else [])
         else:
-            flags.append("NAT")
+            if not (opening and share[0] < 0.95):             # neither, when it can be short
+                flags.append("NAT")
             text = _suit_text(share, SUITS[col])
             words += [text] if text else []
         alert = artificial or (opening and (

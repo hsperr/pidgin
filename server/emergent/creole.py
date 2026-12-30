@@ -14,7 +14,10 @@ relative to the seat on turn. The table sets it per game; the Brill API per requ
 """
 from __future__ import annotations
 
+import functools
+import json
 import math
+import os
 import threading
 
 import numpy as np
@@ -70,6 +73,23 @@ def label_of(name: str) -> str:
     fam = OFFERED[name]
     dl = dict(next(ds for f, ds in FAMILIES if f == fam))[name]
     return fam if dl == fam else f"{fam} · {dl}"
+
+
+CORPUS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", "corpus_creole")
+NO_CORPUS = {"format": 2, "calls": {}}
+
+
+@functools.lru_cache(maxsize=None)
+def corpus(system: int) -> dict:
+    """What each call of `system` shows (disclose.py), read on the system's first request; an empty
+    table for a research system that has none."""
+    name = SYSTEM_IDS[system]
+    path = (os.path.join(os.path.dirname(CORPUS_DIR), "corpus_brl_fsp.json") if name == "brl_fsp"     # BRL's own
+            else os.path.join(CORPUS_DIR, name.replace("/", "_") + ".json"))
+    if not os.path.exists(path):
+        return NO_CORPUS
+    with open(path) as fh:
+        return json.load(fh)
 
 
 def catalog() -> list[dict]:

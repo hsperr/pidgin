@@ -69,7 +69,9 @@ For `BRL` and the teams that bid with Pidgin V3.1 (`PidginV3.1`, `PidginV3.2`, `
 S=1+,H=1-6,D=0-6,C=0-6,HCP=1-13,Total=1-14,ART :: Artificial, any shape, 1-13 HCP
 ```
 
-The ranges come from 1,000,000 self-play deals with mixed vulnerability, and hold the middle 98% of the hands that made the call. `alert` is true for artificial calls, openings that can be short in the suit, a natural 2C opening, a 1NT or 2NT that is often unbalanced and strong, and a Pass that can be a strong hand. In an auction too rare to measure, the line repeats the ranges of the bidder's previous call, or `0+` everywhere, without a text. `emergent/disclose.py` writes the line; `sync_models.sh` shows how to build its table.
+The ranges come from 1,000,000 self-play deals with mixed vulnerability, and hold the middle 98% of the hands that made the call. `alert` is true for artificial calls, openings that can be short in the suit, a natural 2C opening, a 2NT that shows a suit, a 1NT or 2NT that is often unbalanced and strong, and a Pass that can be a strong hand. In an auction too rare to measure, the line repeats the ranges of the bidder's previous call, or `0+` everywhere, without a text or an alert. `emergent/disclose.py` writes the line; `sync_models.sh` shows how to build its table.
+
+`Creole` sends the same line, measured per bidding system: the table is the one of `ourSystem`, in `models/corpus_creole/`, measured on the auctions of EPBot (the `ep_*` systems and `gib_bbo`), of Creole itself, or of both (`source` in the table). `brl_fsp` uses BRL's table. A research system without a table gets `0+` everywhere and no text.
 
 ## Models and deployment
 

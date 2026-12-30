@@ -76,4 +76,6 @@ python3 -c "import json;print('   models/play_models.json:', [m['id'] for m in j
 # For the standard line (emergent/disclose.py: BRL and Pidgin V3.1 bidding):
 #   python selfplay_served.py <id> selfplay.npz 1000000
 #   python disclosure.py selfplay.npz models/corpus_<id>.json
+# Creole has one table per bidding system (2/1 -> 2_1.json), here and in the creole repo:
+#   python creole_tables.py [SYSTEM ...]
 # The scripts live in lab/experiments/explain/.

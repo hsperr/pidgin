@@ -6,7 +6,7 @@
 # BRILL_DEFAULT_MODEL answers. GET / and /health give the version and each team's weights.
 FROM python:3.12-slim
 LABEL org.opencontainers.image.source="https://github.com/hsperr/pidgin" \
-      org.opencontainers.image.version="1.0.0" \
+      org.opencontainers.image.version="1.1.0" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 \

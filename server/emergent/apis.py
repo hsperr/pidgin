@@ -234,6 +234,13 @@ def meaning(model_id: str, calls: list[int], call: int) -> tuple[str, bool]:
     return ", ".join(parts), alert
 
 
+def team_meaning(team, systems, calls: list[int], call: int) -> tuple[str, bool]:
+    """`meaning` for a team: Creole's call is explained in the system it was told to bid."""
+    if team.systems:
+        return disclose.explain(creole.corpus(systems[0]), calls, call)
+    return meaning(getattr(team.bid, "id", ""), calls, call)
+
+
 # ------------------------------------------------------------------ card play
 
 def play_model(model_id: str | None):
@@ -415,10 +422,10 @@ def register(app):
                 if team is not None:
                     bitmap = np.zeros(52, dtype=np.float32)
                     bitmap[hand] = 1.0
-                    call, _ = teams.team_call(team, bitmap, calls, dealer, vul,
-                                              parse_systems(a, True) if team.systems else None)
+                    systems = parse_systems(a, True) if team.systems else None
+                    call, _ = teams.team_call(team, bitmap, calls, dealer, vul, systems)
                     mid = team.id
-                    text, _alert = meaning(getattr(team.bid, "id", ""), calls, call)
+                    text, _alert = team_meaning(team, systems, calls, call)
                 else:
                     mid, bot = bid_model(a.get("model"))
                     call, _ = api_call(bot, hand, calls, dealer, vul)
@@ -510,7 +517,7 @@ def register(app):
                 bitmap = np.zeros(52, dtype=np.float32)
                 bitmap[hand] = 1.0
                 call, top = teams.team_call(team, bitmap, calls, dealer, vul, systems)
-                text, alert = meaning(getattr(team.bid, "id", ""), calls, call)
+                text, alert = team_meaning(team, systems, calls, call)
                 mid = team.id
             else:
                 mid, bot = bid_model(request.args.get("model"))
